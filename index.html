@@ -1039,13 +1039,6 @@
       font-weight: 600;
     }
 
-    #secretAdminTrigger {
-      cursor: default;
-      user-select: none;
-      display: inline-block;
-      padding: 4px 8px;
-    }
-
     /* Sticky Mobile & Tablet CTA Bar */
     .sticky-cta {
       position: fixed;
@@ -1213,44 +1206,6 @@
       cursor: pointer;
     }
 
-    .admin-tabs {
-      display: flex;
-      gap: 6px;
-      margin: 14px 0 16px;
-      flex-wrap: wrap;
-    }
-
-    .admin-tab {
-      flex: 1;
-      min-width: 120px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .admin-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .admin-pane { display: none; }
-    .admin-pane.active { display: block; }
-
-    .code-box {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 13px;
-      border-radius: 12px;
-      font-family: monospace;
-      font-size: 11.8px;
-      direction: ltr;
-      text-align: left;
-      overflow-x: auto;
-      max-height: 300px;
-      white-space: pre;
-    }
-
     .btn-sm {
       background: var(--primary);
       color: #fff;
@@ -1263,7 +1218,6 @@
       cursor: pointer;
     }
 
-    .btn-sm.orange { background: var(--accent); }
     .btn-sm.dark { background: #0f172a; }
   </style>
 </head>
@@ -1549,6 +1503,11 @@
 
       <div class="checkout-box">
         <form id="orderForm" novalidate>
+          <!-- Anti-bot Honeypot (hidden from humans) -->
+          <div style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;overflow:hidden;" aria-hidden="true">
+            <label for="hpWebsite">Website</label>
+            <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" />
+          </div>
           <div class="checkout-split">
             <!-- Column 1: Bundles + Live Order Summary -->
             <div>
@@ -1639,7 +1598,7 @@
               <div class="form-grid two-col">
                 <div class="field" id="fieldName">
                   <label for="custName">الاسم بالكامل *</label>
-                  <input type="text" id="custName" name="name" placeholder="مثال: أحمد محمد علي" autocomplete="name" required />
+                  <input type="text" id="custName" name="name" maxlength="60" placeholder="مثال: أحمد محمد علي" autocomplete="name" required />
                   <span class="field-error">يرجى كتابة الاسم بالكامل</span>
                 </div>
 
@@ -1693,13 +1652,13 @@
               <div class="form-grid" style="margin-top:12px;">
                 <div class="field" id="fieldAddress">
                   <label for="custAddress">العنوان بالتفصيل *</label>
-                  <textarea id="custAddress" name="address" rows="3" placeholder="المنطقة / الشارع / رقم العمارة / الدور / الشقة / علامة مميزة" required></textarea>
+                  <textarea id="custAddress" name="address" maxlength="250" rows="3" placeholder="المنطقة / الشارع / رقم العمارة / الدور / الشقة / علامة مميزة" required></textarea>
                   <span class="field-error">يرجى كتابة العنوان بالتفصيل لتوصيل أسرع</span>
                 </div>
 
                 <div class="field">
                   <label for="custNotes">ملاحظات للمندوب (اختياري)</label>
-                  <input type="text" id="custNotes" name="notes" placeholder="مثال: التواصل بعد الساعة 4 عصراً" />
+                  <input type="text" id="custNotes" name="notes" maxlength="120" placeholder="مثال: التواصل بعد الساعة 4 عصراً" />
                 </div>
               </div>
 
@@ -1755,7 +1714,7 @@
       <div style="font-size:16px; font-weight:900; color:#fff; margin-bottom:4px;">Easy Squad Potty</div>
       <div>الجودة الأصلية من المصنع مباشرة • خدمة عملاء مصر</div>
       <div style="margin-top:10px; opacity:0.75;">
-        <span id="secretAdminTrigger">© 2026 Easy Squad — جميع الحقوق محفوظة</span>
+        <span>© 2026 Easy Squad — جميع الحقوق محفوظة</span>
       </div>
     </div>
   </footer>
@@ -1801,159 +1760,15 @@
     </div>
   </div>
 
-  <!-- Hidden Owner Admin Modal (?admin=1 or 5 taps on footer copyright) -->
-  <div class="modal-backdrop" id="adminModal">
-    <div class="modal-box">
-      <button type="button" class="modal-close" onclick="closeAdmin()">×</button>
-      <h3 style="margin:0; font-weight:900; color:#0f766e;">⚙️ ربط الموقع بشيت Easy_Squad_Potty_Orders_System</h3>
-      <p style="margin:4px 0 0; font-size:12.5px; color:#64748b; font-weight:700;">لوحة مخفية تماماً عن العملاء (بتتفتح بـ ?admin=1 أو 5 ضغطات على © 2026 Easy Squad)</p>
-
-      <div class="admin-tabs">
-        <button type="button" class="admin-tab active" data-tab="tabScript">1. كود ربط شيت الأوردرات</button>
-        <button type="button" class="admin-tab" data-tab="tabConnect">2. اللينك والواتساب والتجربة</button>
-        <button type="button" class="admin-tab" data-tab="tabExport">3. تصدير index.html للرفع</button>
-      </div>
-
-      <!-- Tab 1: Exact Custom Apps Script for their real sheet "متابعة الأوردرات" -->
-      <div class="admin-pane active" id="tabScript">
-        <p style="font-size:13px; font-weight:700; margin-top:0; line-height:1.7;">
-          الكود ده مكتوب مخصوص لشيت <strong>Easy_Squad_Potty_Orders_System</strong> (تاب <strong>متابعة الأوردرات</strong>) بحيث ينزّل الأوردر الجديد في أول صف فاضي في الأعمدة A إلى R <strong>من غير ما يبوظ أي معادلات</strong> في السعر الأساسي أو رابط الواتساب:<br/>
-          1) افتح شيتك ← <strong>Extensions (الإضافات)</strong> ← <strong>Apps Script</strong>.<br/>
-          2) الصق الكود تحت واضغط حفظ (💾).<br/>
-          3) اضغط <strong>Deploy ← New deployment ← Web app</strong> ← Execute as: <strong>Me</strong> ← Who has access: <strong>Anyone</strong> ← <strong>Deploy</strong>.<br/>
-          4) انسخ رابط الـ Web App وحطه في التبويب رقم 2!
-        </p>
-        <div class="code-box" id="appsScriptCode">function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName('متابعة الأوردرات') || ss.getSheets()[0];
-    var d = JSON.parse(e.postData.contents);
-
-    // Find the true last filled order row using Col A (اسم العميل) & Col B (رقم الهاتف)
-    // so pre-filled formulas in G/H/I/J/N never push new orders to row 2485+
-    var lastRowMax = Math.max(sheet.getLastRow(), 1);
-    var abVals = sheet.getRange(1, 1, lastRowMax, 2).getValues();
-    var lastOrderRow = 1;
-    for (var i = abVals.length - 1; i >= 1; i--) {
-      if (String(abVals[i][0]).trim() !== '' || String(abVals[i][1]).trim() !== '') {
-        lastOrderRow = i + 1;
-        break;
-      }
-    }
-    var targetRow = lastOrderRow + 1;
-
-    var qty = Number(d.qty) || 1;
-    var total = Number(d.total) || (qty === 1 ? 450 : qty === 2 ? 700 : 950);
-    var cleanPhone = String(d.phone || '').replace(/\D/g, '');
-
-    // Build notes combining backup phone, customer notes & ad source
-    var noteParts = [];
-    if (d.phone2) noteParts.push('رقم بديل: ' + d.phone2);
-    if (d.notes) noteParts.push(d.notes);
-    if (d.orderId) noteParts.push('موقع #' + d.orderId);
-    if (d.utm_source && d.utm_source !== 'direct') noteParts.push('المصدر: ' + d.utm_source);
-    var fullNotes = noteParts.join(' | ');
-
-    // Date matching sheet format M/d/yyyy (Cairo timezone)
-    var todayStr = Utilities.formatDate(new Date(), 'Africa/Cairo', 'M/d/yyyy');
-
-    // Write input columns A..F, Q, R
-    sheet.getRange(targetRow, 1).setValue(d.name || '');           // A: اسم العميل
-    sheet.getRange(targetRow, 2).setNumberFormat('@').setValue(cleanPhone); // B: رقم الهاتف
-    sheet.getRange(targetRow, 3).setValue(d.address || '');        // C: العنوان
-    sheet.getRange(targetRow, 4).setValue(total);                  // D: إجمالي الموقع
-    sheet.getRange(targetRow, 5).setValue(qty);                    // E: الكمية
-    sheet.getRange(targetRow, 6).setValue(d.gov || '');            // F: المحافظة
-
-    // Preserve existing sheet formulas in G, H, I, J if present; otherwise fill automatically
-    if (!sheet.getRange(targetRow, 7).getFormula()) sheet.getRange(targetRow, 7).setValue(total); // G: السعر الأساسي
-    if (!sheet.getRange(targetRow, 8).getFormula()) sheet.getRange(targetRow, 8).setValue(0);     // H: تكلفة الشحن
-    if (!sheet.getRange(targetRow, 9).getFormula()) sheet.getRange(targetRow, 9).setValue(total); // I: الإجمالي الفعلي
-    if (!sheet.getRange(targetRow, 10).getFormula() && cleanPhone) {
-      var waMsg = 'أهلاً أ/ ' + (d.name || '') + '، معاك Easy Squad لتأكيد طلبك (' + qty + ' قطعة بإجمالي ' + total + ' ج.م شحن ومعاينة مجانية). هل العنوان جاهز للشحن؟';
-      var waUrl = 'https://wa.me/2' + cleanPhone + '?text=' + encodeURIComponent(waMsg);
-      sheet.getRange(targetRow, 10).setFormula('=HYPERLINK("' + waUrl + '","💬 ابعت واتساب")');    // J: رابط الواتساب السريع
-    }
-
-    sheet.getRange(targetRow, 17).setValue(fullNotes);             // Q: ملاحظات
-    sheet.getRange(targetRow, 18).setValue(todayStr);              // R: التاريخ
-
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', row: targetRow }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', msg: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function doGet() {
-  return ContentService.createTextOutput(JSON.stringify({ status: 'alive', sheet: 'متابعة الأوردرات' }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</div>
-        <button type="button" class="btn-sm" style="margin-top:10px; width:100%;" onclick="copyAppsScript()">📋 نسخ كود Apps Script المخصص لشيتك</button>
-      </div>
-
-      <!-- Tab 2: Connect & Test -->
-      <div class="admin-pane" id="tabConnect">
-        <div class="form-grid">
-          <div class="field">
-            <label>رابط Google Apps Script Web App (اللي طلعلك بعد Deploy)</label>
-            <input type="url" id="admWebhook" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" />
-          </div>
-          <div class="field">
-            <label>رقم واتساب المتجر (مثال: 2010xxxxxxxx)</label>
-            <input type="text" id="admWhatsapp" placeholder="2010xxxxxxxx" dir="ltr" />
-          </div>
-          <div class="field">
-            <label>Facebook Pixel ID (اختياري)</label>
-            <input type="text" id="admFbPixel" placeholder="123456789012345" dir="ltr" />
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-          <button type="button" class="btn-sm" onclick="saveAdminSettings()">💾 حفظ الإعدادات</button>
-          <button type="button" class="btn-sm orange" onclick="sendTestOrder()">🚀 إرسال أوردر تجريبي للشيت الآن</button>
-          <button type="button" class="btn-sm dark" onclick="exportLocalOrdersCSV()">📥 تصدير CSV احتياطي</button>
-        </div>
-        <div id="admStatus" style="margin-top:10px; font-size:13px; font-weight:800;"></div>
-        <div style="margin-top:14px;">
-          <strong style="font-size:13.5px;">سجل الأوردرات الاحتياطي على هذا الجهاز (<span id="localCount">0</span>):</strong>
-          <div id="localOrdersBox" style="max-height:150px; overflow-y:auto; margin-top:6px; font-size:12px; border:1px solid #e2e8f0; border-radius:10px; padding:8px; background:#f8fafc;"></div>
-        </div>
-      </div>
-
-      <!-- Tab 3: 1-Click Final index.html Export -->
-      <div class="admin-pane" id="tabExport">
-        <p style="font-size:13.5px; font-weight:700; margin-top:0; line-height:1.75;">
-          بعد ما تحط رابط الـ Web App ورقم الواتساب في التبويب رقم 2 وتتأكد إن الأوردر التجريبي وصل لشيت <strong>متابعة الأوردرات</strong>:<br/>
-          1) اضغط الزر تحت لتحميل ملف <strong>index.html</strong> النهائي (مدمج فيه الـ 8 صور + ربط الشيت + الواتساب).<br/>
-          2) حط ملف <strong>index.html</strong> جوه فولدر فاضي على جهازك.<br/>
-          3) افتح <strong>app.netlify.com/drop</strong> واسحب الفولدر ارميه هناك — هيطلعلك فوراً لينك رسمي شغال على الموبايل والآيباد والكمبيوتر تبعته للعملاء وتحطه في إعلاناتك!
-        </p>
-        <button type="button" class="btn-primary-big" style="font-size:16px; padding:14px;" onclick="exportSelfContainedHTML()">
-          ⬇️ تحميل ملف الموقع النهائي جاهز للرفع (index.html)
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // ====== CONFIG (يتحفظ تلقائياً عند التصدير من لوحة التحكم ?admin=1) ======
-    const DEFAULT_CONFIG = {
+    <script>
+    // ====== CONFIG ======
+    const CONFIG = Object.freeze({
       webhookUrl: "https://script.google.com/macros/s/AKfycbzby_fTKkGVCt66nGoD8kWG373U-VVJfN8lrKlF4qWlUkYmNuo1ByAtX5oNSwUniw4/exec",
-      whatsappNumber: "",      // مثال: "201012345678"
-      fbPixelId: ""            // اختياري: Facebook Pixel ID
-    };
-
-    const _savedCfg = JSON.parse(localStorage.getItem("es_cfg_v4") || "{}");
-    let CONFIG = {
-      webhookUrl: _savedCfg.webhookUrl || DEFAULT_CONFIG.webhookUrl,
-      whatsappNumber: _savedCfg.whatsappNumber || DEFAULT_CONFIG.whatsappNumber,
-      fbPixelId: _savedCfg.fbPixelId || DEFAULT_CONFIG.fbPixelId
-    };
+      whatsappNumber: "",
+      fbPixelId: "",
+      appToken: "ES_POTTY_2026_V2"
+    });
+    const PAGE_LOAD_TS = Date.now();
 
     // Optional Facebook Pixel
     function initPixel(id) {
@@ -2055,7 +1870,6 @@ function doGet() {
       if (e.key === "Escape") {
         closeLightbox();
         closeThankYou();
-        closeAdmin();
       } else if (!lb.classList.contains("open") && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
         if (e.key === "ArrowLeft") nextSlide();
         if (e.key === "ArrowRight") prevSlide();
@@ -2153,15 +1967,25 @@ function doGet() {
       return (str || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g, "");
     }
 
-    // Form Submit -> Sends directly to Easy_Squad_Potty_Orders_System ("متابعة الأوردرات")
+    // Form Submit (Hardened: Honeypot + Timing + Cooldown + XSS-safe DOM)
     document.getElementById("orderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("custName").value.trim();
-      const phone = normalizeDigits(document.getElementById("custPhone").value.trim());
-      const phone2 = normalizeDigits(document.getElementById("custPhone2").value.trim());
+
+      // Anti-spam cooldown (60 seconds between orders on same browser)
+      const lastSubmit = Number(localStorage.getItem("es_last_submit_ts") || "0");
+      const diffSec = Math.floor((Date.now() - lastSubmit) / 1000);
+      if (lastSubmit && diffSec < 60) {
+        alert("تم تسجيل طلبك بالفعل. يرجى الانتظار " + (60 - diffSec) + " ثانية قبل إرسال طلب آخر.");
+        return;
+      }
+
+      const name = document.getElementById("custName").value.trim().slice(0, 60);
+      const phone = normalizeDigits(document.getElementById("custPhone").value.trim()).slice(0, 11);
+      const phone2 = normalizeDigits(document.getElementById("custPhone2").value.trim()).slice(0, 11);
       const gov = document.getElementById("custGov").value;
-      const address = document.getElementById("custAddress").value.trim();
-      const notes = document.getElementById("custNotes").value.trim();
+      const address = document.getElementById("custAddress").value.trim().slice(0, 250);
+      const notes = document.getElementById("custNotes").value.trim().slice(0, 120);
+      const hp = (document.getElementById("hpWebsite").value || "").trim();
 
       let valid = true;
       const setErr = (id, cond) => {
@@ -2183,23 +2007,20 @@ function doGet() {
       btn.textContent = "⏳ جاري تسجيل طلبك...";
 
       const orderId = "ES-" + String(Math.floor(1000 + Math.random() * 9000));
+      const fillTimeSec = Math.floor((Date.now() - PAGE_LOAD_TS) / 1000);
       const payload = {
+        token: CONFIG.appToken,
+        hp: hp,
+        ft: fillTimeSec,
         orderId,
-        date: new Date().toLocaleString("ar-EG"),
         name, phone, phone2, gov, address, notes,
-        offer: selectedBundle.name,
         qty: selectedBundle.qty,
-        total: selectedBundle.price,
         utm_source: tracking.utm_source,
         utm_campaign: tracking.utm_campaign,
         fbclid: tracking.fbclid
       };
 
-      const existing = JSON.parse(localStorage.getItem("es_orders_v3") || "[]");
-      existing.unshift(payload);
-      localStorage.setItem("es_orders_v3", JSON.stringify(existing.slice(0, 200)));
-
-      if (CONFIG.webhookUrl) {
+      if (CONFIG.webhookUrl && !hp) {
         try {
           await fetch(CONFIG.webhookUrl, {
             method: "POST",
@@ -2207,27 +2028,43 @@ function doGet() {
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload)
           });
+          localStorage.setItem("es_last_submit_ts", String(Date.now()));
         } catch (err) {
-          console.warn("Sheet sync note:", err);
+          console.warn("Order sync issue");
         }
       }
 
       if (window.fbq) {
-        fbq("track", "Purchase", { value: payload.total, currency: "EGP", num_items: payload.qty });
+        fbq("track", "Purchase", { value: selectedBundle.price, currency: "EGP", num_items: selectedBundle.qty });
       }
 
-      document.getElementById("tyDetails").innerHTML = `
-        <div class="summary-row"><span>رقم الطلب:</span><strong>${payload.orderId}</strong></div>
-        <div class="summary-row"><span>الاسم:</span><strong>${payload.name}</strong></div>
-        <div class="summary-row"><span>الموبايل:</span><strong dir="ltr">${payload.phone}</strong></div>
-        <div class="summary-row"><span>المحافظة:</span><strong>${payload.gov}</strong></div>
-        <div class="summary-row"><span>العرض:</span><strong>${payload.offer}</strong></div>
-        <div class="summary-row summary-total"><span>الإجمالي عند الاستلام:</span><strong>${payload.total} ج.م</strong></div>
-      `;
+      // XSS-safe rendering using textContent only
+      const tyBox = document.getElementById("tyDetails");
+      tyBox.textContent = "";
+      const rows = [
+        ["رقم الطلب:", orderId, false, false],
+        ["الاسم:", name, false, false],
+        ["الموبايل:", phone, true, false],
+        ["المحافظة:", gov, false, false],
+        ["العرض:", selectedBundle.name, false, false],
+        ["الإجمالي عند الاستلام:", selectedBundle.price + " ج.م", false, true]
+      ];
+      rows.forEach(([label, val, isLtr, isTotal]) => {
+        const row = document.createElement("div");
+        row.className = isTotal ? "summary-row summary-total" : "summary-row";
+        const sp = document.createElement("span");
+        sp.textContent = label;
+        const st = document.createElement("strong");
+        if (isLtr) st.setAttribute("dir", "ltr");
+        st.textContent = val;
+        row.appendChild(sp);
+        row.appendChild(st);
+        tyBox.appendChild(row);
+      });
 
       const waBtn = document.getElementById("tyWhatsAppBtn");
       const waMsg = encodeURIComponent(
-        `أهلاً Easy Squad 👋\nأؤكد طلبي رقم: ${payload.orderId}\nالاسم: ${payload.name}\nالموبايل: ${payload.phone}\nالمحافظة: ${payload.gov}\nالعنوان: ${payload.address}\nالعرض: ${payload.offer} (${payload.total} ج.م شحن مجاني)`
+        `أهلاً Easy Squad 👋\nأؤكد طلبي رقم: ${orderId}\nالاسم: ${name}\nالموبايل: ${phone}\nالمحافظة: ${gov}\nالعنوان: ${address}\nالعرض: ${selectedBundle.name} (${selectedBundle.price} ج.م شحن مجاني)`
       );
       if (CONFIG.whatsappNumber) {
         waBtn.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${waMsg}`;
@@ -2243,122 +2080,6 @@ function doGet() {
     });
 
     function closeThankYou() { document.getElementById("thankYouModal").classList.remove("open"); }
-
-    // ====== HIDDEN OWNER ADMIN PANEL ======
-    let tapCount = 0, tapTimer = null;
-    document.getElementById("secretAdminTrigger").addEventListener("click", () => {
-      tapCount++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
-      if (tapCount >= 5) { tapCount = 0; openAdmin(); }
-    });
-
-    if (urlParams.get("admin") === "1") setTimeout(openAdmin, 300);
-
-    function openAdmin() {
-      document.getElementById("admWebhook").value = CONFIG.webhookUrl || "";
-      document.getElementById("admWhatsapp").value = CONFIG.whatsappNumber || "";
-      document.getElementById("admFbPixel").value = CONFIG.fbPixelId || "";
-      renderLocalOrders();
-      document.getElementById("adminModal").classList.add("open");
-    }
-    function closeAdmin() { document.getElementById("adminModal").classList.remove("open"); }
-
-    document.querySelectorAll(".admin-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".admin-pane").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    function saveAdminSettings() {
-      CONFIG.webhookUrl = document.getElementById("admWebhook").value.trim();
-      CONFIG.whatsappNumber = normalizeDigits(document.getElementById("admWhatsapp").value.trim());
-      CONFIG.fbPixelId = document.getElementById("admFbPixel").value.trim();
-      localStorage.setItem("es_cfg_v4", JSON.stringify(CONFIG));
-      document.getElementById("admStatus").innerHTML = `<span style="color:#16a34a;">✅ تم الحفظ! جرّب إرسال أوردر تجريبي ثم افتح تبويب 3 لتنزيل ملف index.html النهائي.</span>`;
-    }
-
-    async function sendTestOrder() {
-      saveAdminSettings();
-      const st = document.getElementById("admStatus");
-      if (!CONFIG.webhookUrl) {
-        st.innerHTML = `<span style="color:#dc2626;">⚠️ الصق رابط الـ Web App في الخانة الأولى أولاً!</span>`;
-        return;
-      }
-      st.innerHTML = `<span style="color:#0f766e;">⏳ جاري إرسال أوردر تجريبي لشيت متابعة الأوردرات...</span>`;
-      try {
-        await fetch(CONFIG.webhookUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            orderId: "TEST-" + Math.floor(100 + Math.random() * 900),
-            name: "أوردر تجريبي من الموقع",
-            phone: "01000000000",
-            phone2: "",
-            gov: "القاهرة",
-            address: "التجمع الثالث - تجربة الربط بالموقع",
-            offer: "عرض الكرسيين (لحمامين)",
-            qty: 2,
-            total: 700,
-            notes: "اختبار الربط التلقائي",
-            utm_source: "website_test",
-            utm_campaign: "setup",
-            fbclid: ""
-          })
-        });
-        st.innerHTML = `<span style="color:#16a34a;">✅ تم الإرسال! افتح تاب "متابعة الأوردرات" في شيتك دلوقتي وهتلاقي الصف التجريبي نزل بـ 700 ج.م فوراً.</span>`;
-      } catch (err) {
-        st.innerHTML = `<span style="color:#dc2626;">❌ حصل خطأ: ${err.message}</span>`;
-      }
-    }
-
-    function renderLocalOrders() {
-      const orders = JSON.parse(localStorage.getItem("es_orders_v3") || "[]");
-      document.getElementById("localCount").textContent = orders.length;
-      const box = document.getElementById("localOrdersBox");
-      if (!orders.length) {
-        box.textContent = "لا توجد أوردرات مسجلة على هذا الجهاز بعد.";
-        return;
-      }
-      box.innerHTML = orders.map(o =>
-        `<div style="padding:5px 0; border-bottom:1px solid #e2e8f0;"><strong>${o.orderId}</strong> — ${o.name} (${o.phone}) — ${o.gov} — ${o.qty} قطعة — <strong>${o.total} ج.م</strong></div>`
-      ).join("");
-    }
-
-    function exportLocalOrdersCSV() {
-      const orders = JSON.parse(localStorage.getItem("es_orders_v3") || "[]");
-      if (!orders.length) return alert("لا توجد أوردرات محلية للتصدير بعد.");
-      const cols = ["date","orderId","name","phone","phone2","gov","address","offer","qty","total","notes","utm_source","utm_campaign","fbclid"];
-      const csv = "\uFEFF" + cols.join(",") + "\n" + orders.map(o => cols.map(c => `"${String(o[c]||"").replace(/"/g,'""')}"`).join(",")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      a.download = "easysquad-orders.csv";
-      a.click();
-    }
-
-    function copyAppsScript() {
-      navigator.clipboard.writeText(document.getElementById("appsScriptCode").textContent);
-      alert("✅ تم نسخ كود ربط شيت متابعة الأوردرات بنجاح!");
-    }
-
-    function exportSelfContainedHTML() {
-      saveAdminSettings();
-      let html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      html = html.replace(
-        /const DEFAULT_CONFIG = \{[\s\S]*?\};/,
-        "const DEFAULT_CONFIG = " + JSON.stringify(CONFIG) + ";"
-      );
-      html = html.replace('class="modal-backdrop open" id="adminModal"', 'class="modal-backdrop" id="adminModal"');
-      html = html.replace('id="adminModal" class="modal-backdrop open"', 'id="adminModal" class="modal-backdrop"');
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-      a.download = "index.html";
-      a.click();
-    }
 
     renderGallery();
   </script>
